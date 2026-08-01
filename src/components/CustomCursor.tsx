@@ -1,72 +1,106 @@
-import { useEffect, useState } from "react";
-import { motion, useMotionValue } from "motion/react";
+import { useEffect, useRef } from "react";
 
 export function CustomCursor() {
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-
-  const [isHovering, setIsHovering] = useState(false);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const updateMousePosition = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
+    // Only run on desktop
+    if (window.innerWidth < 768) return;
 
-      const target = e.target as HTMLElement;
-      setIsHovering(
-        target.tagName.toLowerCase() === "a" ||
-          target.tagName.toLowerCase() === "button" ||
-          target.closest("a") !== null ||
-          target.closest("button") !== null ||
-          target.classList.contains("name-hover-effect") ||
-          target.closest(".name-hover-effect") !== null
-      );
+    let mx = -200, my = -200;
+    let rx = -200, ry = -200;
+    let raf: number;
+
+    const move = (e: MouseEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+
+      const dot = dotRef.current;
+      if (dot) {
+        dot.style.transform = `translate(${mx - 3}px, ${my - 3}px)`;
+      }
+
+      const t = e.target as HTMLElement;
+      const hovering =
+        t.tagName === "A" ||
+        t.tagName === "BUTTON" ||
+        !!t.closest("a") ||
+        !!t.closest("button") ||
+        t.classList.contains("name-hover-effect") ||
+        !!t.closest(".name-hover-effect");
+
+      const ring = ringRef.current;
+      if (ring) {
+        if (hovering) {
+          ring.style.width = "48px";
+          ring.style.height = "48px";
+          ring.style.borderColor = "#D4FF00";
+          ring.style.backgroundColor = "rgba(212,255,0,0.08)";
+          ring.style.rotate = "45deg";
+        } else {
+          ring.style.width = "32px";
+          ring.style.height = "32px";
+          ring.style.borderColor = "rgba(245,245,245,0.6)";
+          ring.style.backgroundColor = "transparent";
+          ring.style.rotate = "0deg";
+        }
+      }
     };
 
-    window.addEventListener("mousemove", updateMousePosition);
+    const loop = () => {
+      rx += (mx - rx) * 0.1;
+      ry += (my - ry) * 0.1;
+      const ring = ringRef.current;
+      if (ring) {
+        ring.style.transform = `translate(${rx - 16}px, ${ry - 16}px)`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener("mousemove", move);
+    raf = requestAnimationFrame(loop);
 
     return () => {
-      window.removeEventListener("mousemove", updateMousePosition);
+      window.removeEventListener("mousemove", move);
+      cancelAnimationFrame(raf);
     };
-  }, [cursorX, cursorY]);
+  }, []);
 
   return (
-    <div
-      className="hidden md:block pointer-events-none fixed inset-0 z-[9999] mix-blend-difference"
-      aria-hidden
-    >
-      <motion.div
-        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-white pointer-events-none origin-center"
+    <>
+      <div
+        ref={dotRef}
         style={{
-          x: cursorX,
-          y: cursorY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-        animate={{
-          scale: isHovering ? 0.45 : 1,
-        }}
-        transition={{ scale: { type: "tween", duration: 0.15 } }}
-      />
-      <motion.div
-        className="fixed top-0 left-0 w-8 h-8 border-[1.5px] border-white pointer-events-none origin-center rounded-sm"
-        style={{
-          x: cursorX,
-          y: cursorY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-        animate={{
-          scale: isHovering ? 1.5 : 1,
-          rotate: isHovering ? 45 : 0,
-          backgroundColor: isHovering ? "rgba(255, 255, 255, 0.15)" : "rgba(255, 255, 255, 0)",
-        }}
-        transition={{
-          scale: { type: "tween", duration: 0.15 },
-          rotate: { type: "tween", duration: 0.15 },
-          backgroundColor: { type: "tween", duration: 0.15 },
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "6px",
+          height: "6px",
+          borderRadius: "50%",
+          background: "#D4FF00",
+          pointerEvents: "none",
+          zIndex: 2147483647,
+          willChange: "transform",
         }}
       />
-    </div>
+      <div
+        ref={ringRef}
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "32px",
+          height: "32px",
+          border: "1.5px solid rgba(245,245,245,0.6)",
+          borderRadius: "2px",
+          pointerEvents: "none",
+          zIndex: 2147483647,
+          willChange: "transform",
+          transition:
+            "width 0.15s ease, height 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, rotate 0.15s ease",
+        }}
+      />
+    </>
   );
 }

@@ -5,6 +5,7 @@ import { personalInfo } from "../data";
 
 const navLinks = [
   { name: "About", href: "#about" },
+  { name: "Story", href: "#story" },
   { name: "Skills", href: "#skills" },
   { name: "Profiles", href: "#coding-profiles" },
   { name: "Projects", href: "#projects" },

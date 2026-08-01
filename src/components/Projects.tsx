@@ -1,52 +1,50 @@
 import { useCallback, useEffect, useRef, useState, Fragment } from "react";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, FolderGit2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Code2 } from "lucide-react";
 import { projects } from "../data";
 
 type Project = (typeof projects)[number];
 
-function ProjectsSectionHeading({ className }: { className?: string }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      <div className="text-[10px] font-mono text-gray-500 uppercase tracking-widest mb-2">Portfolio</div>
-      <h2 className="text-4xl sm:text-5xl font-bold tracking-tighter mb-4 text-[#F5F5F5]">Featured Works</h2>
-    </motion.div>
-  );
+const BG_IMAGE =
+  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80';
+
+function sectionStyle(): React.CSSProperties {
+  return {
+    backgroundColor: '#0A0A0A',
+    color: '#F5F5F5',
+    backgroundImage: `linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.72)), url(${BG_IMAGE})`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+  };
 }
 
 function ProjectCardContent({ project }: { project: Project }) {
   return (
     <>
-      <div className="absolute inset-0 bg-gradient-to-tr from-[#3B82F6]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
       {project.link && (
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noreferrer"
-          className="absolute inset-0 z-20 cursor-none"
-          aria-label={`View ${project.title}`}
-        />
-      )}
+        
+          <a href={project.link}
+                target="_blank"
+                rel="noreferrer"
+                className="absolute inset-0 z-20"
+                aria-label={`View ${project.title}`}
+              >
+          </a>
+      )}                              
 
-      <div className="relative h-48 -mx-8 -mt-8 mb-6 overflow-hidden border-b border-white/10 bg-[#0A0A0A] z-10 pointer-events-none">
+      {/* Preview image */}
+      <div className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden border-b border-white/10 bg-[#080808] z-10 pointer-events-none">
         {project.image ? (
           <img
             src={project.image}
             alt={`${project.title} preview`}
-            className="w-full h-full object-cover opacity-40 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 grayscale group-hover:grayscale-0"
+            className="w-full h-full object-cover opacity-40 group-hover:opacity-90 group-hover:scale-105 transition-all duration-700 grayscale group-hover:grayscale-0"
             loading="lazy"
             onError={(e) => {
               if (project.link) {
                 (e.target as HTMLImageElement).src = `https://image.thum.io/get/width/600/crop/600/noanimate/${project.link}`;
               } else {
-                (e.target as HTMLImageElement).style.display = "none";
+                (e.target as HTMLImageElement).style.display = 'none';
               }
             }}
           />
@@ -54,44 +52,52 @@ function ProjectCardContent({ project }: { project: Project }) {
           <img
             src={`https://image.thum.io/get/width/600/crop/600/noanimate/${project.link}`}
             alt={`${project.title} preview`}
-            className="w-full h-full object-cover opacity-40 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 grayscale group-hover:grayscale-0"
+            className="w-full h-full object-cover opacity-40 group-hover:opacity-90 group-hover:scale-105 transition-all duration-700 grayscale group-hover:grayscale-0"
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-tr from-[#3B82F6]/20 to-transparent mix-blend-overlay opacity-30" />
+          <div className="w-full h-full bg-[#0A0A0A]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-transparent to-transparent opacity-90 group-hover:opacity-40 transition-opacity duration-500" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-transparent opacity-80 group-hover:opacity-30 transition-opacity duration-500" />
       </div>
 
-      <div className="flex justify-between items-start mb-6 relative z-10 pointer-events-none">
-        <div className="text-[#3B82F6] opacity-80 group-hover:text-[#D4FF00] group-hover:opacity-100 transition-colors duration-300">
-          <FolderGit2 className="w-6 h-6" />
-        </div>
-        <span className="text-[10px] font-mono tracking-widest text-[#D4FF00] uppercase">{project.date}</span>
+      {/* Date */}
+      <div className="pointer-events-none relative z-10 flex items-center justify-between mb-4">
+        <Code2 className="w-5 h-5 text-white/20 group-hover:text-[#D4FF00] transition-colors duration-300" />
+        <span className="font-mono text-[9px] uppercase tracking-[.2em] text-[#D4FF00]">
+          {project.date}
+        </span>
       </div>
 
-      <div className="relative z-10 flex-grow">
-        <h3 className="text-2xl font-bold uppercase tracking-tight text-[#F5F5F5] mb-2 group-hover:text-[#D4FF00] transition-colors">
+      {/* Title & subtitle */}
+      <div className="pointer-events-none relative z-10 flex-grow">
+        <h3 className="text-xl font-black uppercase tracking-tight text-[#F5F5F5] mb-1 group-hover:text-[#D4FF00] transition-colors duration-300 leading-tight">
           {project.title}
         </h3>
-        <div className="text-[10px] font-mono text-gray-400 mb-4 uppercase tracking-wider">{project.subtitle}</div>
-
-        <p className="text-xs text-gray-500 mb-6 leading-relaxed">{project.details[0]}</p>
+        <p className="font-mono text-[9px] uppercase tracking-[.15em] text-white/35 mb-4">
+          {project.subtitle}
+        </p>
+        <p className="text-[11px] text-white/50 leading-relaxed">
+          {project.details[0]}
+        </p>
       </div>
 
-      <div className="mt-auto relative z-10">
-        <div className="flex flex-wrap gap-2 pt-6 border-t border-white/5">
+      {/* Stack tags */}
+      <div className="pointer-events-none relative z-10 mt-auto pt-5 border-t border-white/8">
+        <div className="flex flex-wrap gap-1.5">
           {project.stack.map((tech) => (
             <span
               key={tech}
-              className="text-[10px] font-mono uppercase tracking-widest text-gray-400 border border-white/10 px-2 py-1"
+              className="font-mono text-[9px] uppercase tracking-[.12em] text-white/35 border border-white/10 px-2 py-1"
             >
               {tech}
             </span>
           ))}
         </div>
       </div>
-      <div className="absolute bottom-4 right-4 text-4xl opacity-0 group-hover:opacity-10 text-[#D4FF00] transition-opacity duration-300 translate-x-4 group-hover:translate-x-0">
+
+      {/* Hover arrow */}
+      <div className="absolute bottom-4 right-5 text-3xl opacity-0 group-hover:opacity-20 text-[#D4FF00] transition-all duration-300 translate-x-3 group-hover:translate-x-0 pointer-events-none">
         →
       </div>
     </>
@@ -103,9 +109,9 @@ function ProjectCardGrid({ project, index }: { project: Project; index: number }
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
+      viewport={{ once: true, margin: '-50px' }}
       transition={{ duration: 0.5, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      className="bg-[#151515] border border-white/10 hover:border-[#3B82F6]/50 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(59,130,246,0.1)] rounded-sm p-8 group flex flex-col h-full relative overflow-hidden transition-all duration-500 will-change-transform"
+      className="relative flex flex-col overflow-hidden border border-white/10 bg-white/[0.03] p-6 group transition-all duration-500 hover:border-[#D4FF00]/30 hover:-translate-y-1"
     >
       <ProjectCardContent project={project} />
     </motion.div>
@@ -114,7 +120,7 @@ function ProjectCardGrid({ project, index }: { project: Project; index: number }
 
 function ProjectCardCarousel({ project }: { project: Project }) {
   return (
-    <div className="bg-[#151515] border border-white/10 hover:border-[#3B82F6]/50 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(59,130,246,0.1)] rounded-sm p-8 group flex flex-col h-full min-h-[28rem] self-stretch relative overflow-hidden transition-all duration-500 will-change-transform w-[min(28rem,calc(100vw-7rem))] shrink-0 snap-center snap-always">
+    <div className="relative flex flex-col overflow-hidden border border-white/10 bg-white/[0.03] p-6 group transition-all duration-500 hover:border-[#D4FF00]/30 w-[min(26rem,calc(100vw-6rem))] shrink-0 snap-center snap-always self-stretch">
       <ProjectCardContent project={project} />
     </div>
   );
@@ -137,11 +143,11 @@ export function Projects() {
     const el = scrollerRef.current;
     if (!el) return;
     syncNav();
-    el.addEventListener("scroll", syncNav, { passive: true });
+    el.addEventListener('scroll', syncNav, { passive: true });
     const ro = new ResizeObserver(syncNav);
     ro.observe(el);
     return () => {
-      el.removeEventListener("scroll", syncNav);
+      el.removeEventListener('scroll', syncNav);
       ro.disconnect();
     };
   }, [syncNav]);
@@ -150,16 +156,36 @@ export function Projects() {
     const el = scrollerRef.current;
     if (!el) return;
     const step = Math.max(240, Math.floor(el.clientWidth * 0.75));
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
   }, []);
 
   return (
-    <section id="projects" className="bg-transparent py-24 px-4 sm:px-6 lg:px-0">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-        <ProjectsSectionHeading />
-      </div>
+    <section
+      id="projects"
+      className="relative z-10 flex flex-col px-[clamp(1.5rem,8vw,5rem)] py-[clamp(2.5rem,6vw,5rem)]"
+      style={sectionStyle()}
+    >
+      {/* Label */}
+      <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#D4FF00]">
+        <Code2 className="h-4 w-4" aria-hidden />
+        03 — Projects
+      </p>
 
-      <div className="grid grid-cols-1 gap-6 lg:hidden max-w-6xl mx-auto px-4 sm:px-6">
+      <hr className="my-[2vw] border-none border-t border-white/20 opacity-100" />
+
+      {/* Hero title */}
+      <h2 className="text-[clamp(3rem,11vw,7rem)] font-black leading-[0.85] uppercase tracking-tight">
+        Ship
+        <br />
+        Real
+        <br />
+        Products
+      </h2>
+
+      <hr className="my-[2vw] border-none border-t border-white/20 opacity-100" />
+
+      {/* Mobile: stacked grid */}
+      <div className="grid grid-cols-1 gap-4 lg:hidden">
         {projects.map((project, index) => (
           <Fragment key={project.title}>
             <ProjectCardGrid project={project} index={index} />
@@ -167,40 +193,53 @@ export function Projects() {
         ))}
       </div>
 
-      <div className="relative left-1/2 -translate-x-1/2 hidden lg:block w-screen max-w-[100vw]">
-        <div className="flex items-stretch gap-2 sm:gap-3 min-h-[min(32rem,calc(100dvh-10rem))] px-3 sm:px-5 md:px-8">
-          <button
-            type="button"
-            onClick={() => scrollStrip(-1)}
-            disabled={!canPrev}
-            aria-label="Previous projects"
-            className="shrink-0 self-center w-11 h-11 flex items-center justify-center rounded-sm border border-white/10 bg-[#151515] text-[#D4FF00] hover:border-[#3B82F6]/50 hover:bg-white/5 transition-colors disabled:opacity-25 disabled:pointer-events-none disabled:hover:border-white/10 disabled:hover:bg-[#151515]"
-          >
-            <ChevronLeft className="w-5 h-5" aria-hidden />
-          </button>
+      {/* Desktop: horizontal carousel */}
+      <div className="hidden lg:flex items-center gap-4 -mx-[clamp(1.5rem,8vw,5rem)] px-[clamp(1.5rem,8vw,5rem)]">
+        {/* Prev button */}
+        <button
+          type="button"
+          onClick={() => scrollStrip(-1)}
+          disabled={!canPrev}
+          aria-label="Previous projects"
+          className="shrink-0 self-center w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.04] text-[#D4FF00] hover:border-[#D4FF00]/40 hover:bg-[#D4FF00]/[0.06] transition-colors disabled:opacity-20 disabled:pointer-events-none"
+        >
+          <ChevronLeft className="w-5 h-5" aria-hidden />
+        </button>
 
-          <div
-            ref={scrollerRef}
-            className="flex-1 min-w-0 flex gap-6 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory py-1 scroll-pl-6 scroll-pr-6 sm:scroll-pl-10 sm:scroll-pr-10 md:scroll-pl-14 md:scroll-pr-14 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {projects.map((project) => (
-              <Fragment key={project.title}>
-                <ProjectCardCarousel project={project} />
-              </Fragment>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => scrollStrip(1)}
-            disabled={!canNext}
-            aria-label="Next projects"
-            className="shrink-0 self-center w-11 h-11 flex items-center justify-center rounded-sm border border-white/10 bg-[#151515] text-[#D4FF00] hover:border-[#3B82F6]/50 hover:bg-white/5 transition-colors disabled:opacity-25 disabled:pointer-events-none disabled:hover:border-white/10 disabled:hover:bg-[#151515]"
-          >
-            <ChevronRight className="w-5 h-5" aria-hidden />
-          </button>
+        {/* Scroll strip */}
+        <div
+          ref={scrollerRef}
+          className="flex-1 min-w-0 flex gap-4 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory py-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {projects.map((project) => (
+            <Fragment key={project.title}>
+              <ProjectCardCarousel project={project} />
+            </Fragment>
+          ))}
         </div>
+
+        {/* Next button */}
+        <button
+          type="button"
+          onClick={() => scrollStrip(1)}
+          disabled={!canNext}
+          aria-label="Next projects"
+          className="shrink-0 self-center w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.04] text-[#D4FF00] hover:border-[#D4FF00]/40 hover:bg-[#D4FF00]/[0.06] transition-colors disabled:opacity-20 disabled:pointer-events-none"
+        >
+          <ChevronRight className="w-5 h-5" aria-hidden />
+        </button>
       </div>
+
+      <hr className="my-[2vw] border-none border-t border-white/20 opacity-100" />
+
+      
+        <a href="https://github.com/AMANkumar0004"
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex w-fit items-center gap-2 border border-[#D4FF00] bg-[#D4FF00] px-6 py-3 text-xs font-bold uppercase tracking-widest text-black transition-colors hover:border-white hover:bg-white"
+      >
+        View all on GitHub
+      </a>
     </section>
   );
 }

@@ -14,7 +14,9 @@ export function Hero() {
   };
 
   return (
-    <section id="about" className="min-h-screen flex items-center justify-center pt-20 pb-12 px-4 sm:px-6 lg:px-8 relative">
+    <section id="about"
+    className="min-h-screen flex items-center justify-center pt-20 pb-12 px-4 sm:px-6 lg:px-8 relative"
+    style={{ backgroundColor: '#0A0A0A' }}>
       <motion.div
         className="max-w-4xl mx-auto w-full text-center sm:text-left z-10"
         variants={containerVariants}
@@ -27,11 +29,11 @@ export function Hero() {
           </span>
         </motion.div>
         
-        <motion.h1 variants={itemVariants} className="text-6xl sm:text-[140px] font-bold leading-[0.85] tracking-tight mb-8 relative z-20">
+        <motion.h1 variants={itemVariants} className="text-6xl sm:text-[140px] font-bold  color-white leading-[0.85] tracking-tight mb-8 relative z-20">
           HI, I'M <br/><span className="name-hover-effect">{personalInfo.name.toUpperCase()}</span>
         </motion.h1>
 
-        <motion.p variants={itemVariants} className="max-w-md text-lg text-gray-400 font-light leading-relaxed mb-10 sm:mx-0 mx-auto">
+          <motion.p variants={itemVariants} className="max-w-md text-lg text-gray-400 font-light leading-relaxed mb-10 sm:mx-0 mx-auto">
           I build full-stack web applications with a focus on modern, scalable, and user-centric solutions. Experienced in MERN stack, real-time communications, and AI integrations.
         </motion.p>
 
