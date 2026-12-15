@@ -1,12 +1,44 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-:root {
+@theme {
+  --color-ink: #0b0b0c;
+  --color-bone: #efeae0;
+  --color-electric: #2f5bff;
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-bone);
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.font-display {
+  font-weight: 800;
+}
+
+/* Film grain over the whole page */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 html {
-  scroll-behavior: smooth;
+  /* useScroll measures targets against a positioned container. */
+  position: relative;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -36,23 +68,8 @@ body::-webkit-scrollbar {
   height: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (pointer: fine) {
   *, *::before, *::after {
     cursor: none !important;
   }
-}
-
-
-
-.name-hover-effect {
-  color: #F5F5F5;
-  -webkit-text-stroke: 0px transparent;
-  display: inline-block;
-  transition: color 0.4s ease, -webkit-text-stroke 0.4s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.name-hover-effect:hover {
-  color: transparent;
-  -webkit-text-stroke: 1.5px #D4FF00;
-  transform: scale(1.03) rotate(-1deg);
 }

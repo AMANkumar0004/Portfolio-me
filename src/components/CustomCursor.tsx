@@ -6,7 +6,7 @@ export function CustomCursor() {
 
   useEffect(() => {
     // Only run on desktop
-    if (window.innerWidth < 768) return;
+    if (!window.matchMedia("(min-width: 768px) and (pointer: fine)").matches) return;
 
     let mx = -200, my = -200;
     let rx = -200, ry = -200;
@@ -26,22 +26,20 @@ export function CustomCursor() {
         t.tagName === "A" ||
         t.tagName === "BUTTON" ||
         !!t.closest("a") ||
-        !!t.closest("button") ||
-        t.classList.contains("name-hover-effect") ||
-        !!t.closest(".name-hover-effect");
+        !!t.closest("button");
 
       const ring = ringRef.current;
       if (ring) {
         if (hovering) {
           ring.style.width = "48px";
           ring.style.height = "48px";
-          ring.style.borderColor = "#D4FF00";
-          ring.style.backgroundColor = "rgba(212,255,0,0.08)";
+          ring.style.borderColor = "#2F5BFF";
+          ring.style.backgroundColor = "rgba(47,91,255,0.1)";
           ring.style.rotate = "45deg";
         } else {
           ring.style.width = "32px";
           ring.style.height = "32px";
-          ring.style.borderColor = "rgba(245,245,245,0.6)";
+          ring.style.borderColor = "rgba(239,234,224,0.6)";
           ring.style.backgroundColor = "transparent";
           ring.style.rotate = "0deg";
         }
@@ -68,20 +66,22 @@ export function CustomCursor() {
   }, []);
 
   return (
-    <>
+    <div className="hidden pointer-fine:md:block">
       <div
         ref={dotRef}
         style={{
           position: "fixed",
           top: 0,
           left: 0,
+          transform: "translate(-100px, -100px)",
           width: "6px",
           height: "6px",
           borderRadius: "50%",
-          background: "#D4FF00",
+          background: "#2F5BFF",
           pointerEvents: "none",
           zIndex: 2147483647,
           willChange: "transform",
+          mixBlendMode: "difference",
         }}
       />
       <div
@@ -92,7 +92,7 @@ export function CustomCursor() {
           left: 0,
           width: "32px",
           height: "32px",
-          border: "1.5px solid rgba(245,245,245,0.6)",
+          border: "1.5px solid rgba(239,234,224,0.6)",
           borderRadius: "2px",
           pointerEvents: "none",
           zIndex: 2147483647,
@@ -101,6 +101,6 @@ export function CustomCursor() {
             "width 0.15s ease, height 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, rotate 0.15s ease",
         }}
       />
-    </>
+    </div>
   );
 }
