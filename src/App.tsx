@@ -3,6 +3,7 @@ import { CodingProfiles } from "./components/CodingProfiles";
 import { Contact } from "./components/Contact";
 import { CustomCursor } from "./components/CustomCursor";
 import { Experience } from "./components/Experience";
+import { IdBadge } from "./components/IdBadge";
 import { Intro } from "./components/Intro";
 import { Navigation } from "./components/Navigation";
 import { ScrollProgress } from "./components/ScrollProgress";
@@ -18,6 +19,7 @@ export default function App() {
       <CustomCursor />
       <ScrollProgress />
       <Navigation />
+      <IdBadge />
       <main>
         <Intro />
         <SkillMarquee />

@@ -32,7 +32,7 @@ export function About() {
   let index = 0;
 
   return (
-    <section id="about" ref={ref} className={`relative ${reduced ? "" : "h-[440svh]"}`}>
+    <section id="about" ref={ref} className={`relative ${reduced ? "" : "h-[230svh]"}`}>
       <div className="sticky top-0 z-20 flex h-[100svh] flex-col justify-center overflow-hidden px-5 py-20 md:px-10">
         <div className="md:max-w-[52%]">
           <p className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
@@ -49,7 +49,7 @@ export function About() {
               <span key={w} aria-hidden>
                 <span className="inline-block">
                   {word.split("").map((char, c) => {
-                    const start = (index++ / paragraph.length) * 0.3;
+                    const start = (index++ / paragraph.length) * 0.9;
                     return reduced ? (
                       char
                     ) : (

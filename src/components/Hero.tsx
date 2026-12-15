@@ -6,7 +6,7 @@ const city = personalInfo.address.split(",")[1].trim();
 
 const labels = [
   { title: "MERN", note: "End to end", position: "left-[16%] top-[58%]" },
-  { title: "Real-time", note: "Socket.io", position: "right-[16%] top-[19%]" },
+  { title: "Real-time", note: "Socket.io", position: "right-[26%] top-[19%]" },
   { title: "AI", note: "Gemini apps", position: "right-[9%] top-[58%]" },
 ];
 
