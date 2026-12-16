@@ -4,38 +4,17 @@ import { useLenis } from "lenis/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import { personalInfo, projects } from "../data";
 import { useSectionProgress } from "../hooks/useSectionProgress";
+import type { LaptopState, ScreenRect } from "../lib/laptopScene";
 
-// Laptop size in CSS units (scaled to the screen later).
-const W = 960; // width
-const H = 600; // lid height (16:10 screen)
-const D = 600; // base depth
-const T = 16; // base thickness
+// Laptop size in scene units (kept here so three.js stays out of the main bundle).
+const LAPTOP_W = 960;
+const LAPTOP_H = 612;
 
 // Share of the scroll spent opening the lid; the rest is split between projects.
 const OPEN = 0.3;
 const N = projects.length;
 
 const ease = [0.22, 1, 0.36, 1] as const;
-
-const aluminium = "linear-gradient(180deg,#d9dde3 0%,#b9bec6 100%)";
-
-function Keyboard() {
-  return (
-    <div className="absolute inset-x-[7%] top-[7%] bottom-[34%] rounded-[10px] bg-[#16171a] p-[10px] shadow-[inset_0_2px_8px_rgba(0,0,0,0.6)]">
-      <div
-        className="h-full w-full"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(90deg,#2a2c31 0 calc(6.5% - 5px),transparent calc(6.5% - 5px) 6.5%)," +
-            "repeating-linear-gradient(180deg,transparent 0 calc(20% - 5px),#16171a calc(20% - 5px) 20%)",
-          backgroundBlendMode: "normal",
-          WebkitMaskImage: "repeating-linear-gradient(180deg,#000 0 calc(20% - 5px),transparent calc(20% - 5px) 20%)",
-          maskImage: "repeating-linear-gradient(180deg,#000 0 calc(20% - 5px),transparent calc(20% - 5px) 20%)",
-        }}
-      />
-    </div>
-  );
-}
 
 export function Projects() {
   const ref = useRef<HTMLElement>(null);
@@ -44,6 +23,9 @@ export function Projects() {
   const progress = useSectionProgress(ref);
   const [index, setIndex] = useState(0);
   const [opened, setOpened] = useState(!!reduced);
+  const [noWebgl, setNoWebgl] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
   const [fit, setFit] = useState(0.8);
 
   // Scale the laptop to the screen.
@@ -52,7 +34,7 @@ export function Projects() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const wide = vw >= 1024;
-      setFit(Math.min((vw * (wide ? 0.6 : 0.94)) / W, (vh * (wide ? 0.72 : 0.5)) / (H + T)));
+      setFit(Math.min((vw * (wide ? 0.6 : 0.94)) / LAPTOP_W, (vh * (wide ? 0.72 : 0.5)) / LAPTOP_H));
     };
     measure();
     window.addEventListener("resize", measure);
@@ -68,15 +50,57 @@ export function Projects() {
   // Lid angle (closed = flat on the base, open = upright), camera tilt, position and size.
   const lid = useTransform(progress, [0, OPEN * 0.8], reduced ? [0, 0] : [-90, 0]);
   const tilt = useTransform(progress, [0, OPEN], reduced ? [-3, -3] : [-58, -3]);
-  const rise = useTransform(progress, [0, OPEN], reduced ? [0, 0] : [0, 1]);
-  const y = useTransform(rise, (r) => (-0.32 + r * 0.82) * H * fit);
-  const scale = useTransform(rise, (r) => fit * (0.86 + 0.14 * r));
+  const rise = useTransform(progress, [0, OPEN], reduced ? [1, 1] : [0, 1]);
   const screenOn = useTransform(progress, [OPEN * 0.55, OPEN * 0.85], reduced ? [1, 1] : [0, 1]);
   const hint = useTransform(progress, [0, 0.04], [1, 0]);
 
   const project = projects[index];
   const repo = "repo" in project ? project.repo : undefined;
   const key = project.title.toLowerCase();
+
+  // The 3D scene reads the latest scroll values every frame.
+  const state = useRef<() => LaptopState>(null!);
+  state.current = () => ({
+    lid: lid.get(),
+    tilt: tilt.get(),
+    rise: rise.get(),
+    screenOn: screenOn.get(),
+    fit,
+    index,
+  });
+
+  // three.js is loaded on demand so it doesn't delay the first paint.
+  useEffect(() => {
+    let cancelled = false;
+    let dispose: (() => void) | undefined;
+    const placeLink = (rect: ScreenRect | null) => {
+      const link = linkRef.current;
+      if (!link) return;
+      link.style.display = rect ? "block" : "none";
+      if (rect) {
+        Object.assign(link.style, {
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+        });
+      }
+    };
+    import("../lib/laptopScene")
+      .then(({ createLaptop }) => {
+        if (cancelled || !canvasRef.current) return;
+        const images = projects.map((p) => p.image);
+        dispose = createLaptop(canvasRef.current, images, () => state.current(), placeLink);
+      })
+      .catch((error) => {
+        console.warn("3D laptop could not start (WebGL unavailable?)", error);
+        setNoWebgl(true);
+      });
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
+  }, []);
 
   const go = (to: number) => {
     if (to < 0 || to >= N) return;
@@ -110,120 +134,30 @@ export function Projects() {
         </p>
 
         {/* laptop */}
-        <div
-          className="absolute inset-x-0 top-1/2 flex justify-center"
-          style={{ perspective: 2600, perspectiveOrigin: "50% 35%" }}
-        >
-          <motion.div
-            style={{
-              width: W,
-              height: 0,
-              y,
-              scale,
-              rotateX: tilt,
-              transformStyle: "preserve-3d",
-              transformOrigin: "50% 0",
-            }}
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
+        {/* kept over the 3D screen so it stays a real link */}
+        <a
+          ref={linkRef}
+          href={project.link}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${project.title}`}
+          className="absolute z-10 hidden"
+        />
+        {noWebgl && (
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noreferrer"
+            className="absolute left-1/2 top-1/2 z-10 w-[min(94vw,640px)] -translate-x-1/2 -translate-y-1/2"
           >
-            {/* base: top deck, front lip */}
-            <div
-              className="absolute left-0 top-0 rounded-b-[26px] rounded-t-[6px]"
-              style={{
-                width: W,
-                height: D,
-                background: aluminium,
-                transformOrigin: "50% 0",
-                transform: "rotateX(90deg)",
-                backfaceVisibility: "hidden",
-                boxShadow: "inset 0 0 0 2px rgba(255,255,255,0.35)",
-              }}
-            >
-              <Keyboard />
-              <div className="absolute bottom-[7%] left-1/2 h-[22%] w-[34%] -translate-x-1/2 rounded-[12px] border border-black/10 bg-[#cdd1d8] shadow-[inset_0_1px_3px_rgba(255,255,255,0.7)]" />
-            </div>
-            <div
-              className="absolute left-0 top-0 rounded-b-[14px]"
-              style={{
-                width: W,
-                height: T,
-                background: "linear-gradient(180deg,#a9aeb6,#7e838b)",
-                transform: `translateZ(${D}px)`,
-                backfaceVisibility: "hidden",
-              }}
-            >
-              <div className="mx-auto h-[5px] w-[130px] rounded-b-[8px] bg-black/25" />
-            </div>
-
-            {/* lid, hinged on the back edge of the base */}
-            <div style={{ transform: "translateY(-3px)", transformStyle: "preserve-3d" }}>
-              <motion.div
-                className="absolute left-0"
-                style={{
-                  top: -H,
-                  width: W,
-                  height: H,
-                  rotateX: lid,
-                  transformOrigin: "50% 100%",
-                  transformStyle: "preserve-3d",
-                }}
-              >
-                {/* inside face: bezel + screen */}
-                <div
-                  className="absolute inset-0 rounded-[22px] bg-[#0a0a0b] p-[14px] shadow-[0_0_0_2px_#9ca1aa]"
-                  style={{ backfaceVisibility: "hidden" }}
-                >
-                  <div className="absolute left-1/2 top-[5px] h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-[#1c1d20]" />
-                  <motion.div
-                    style={{ opacity: screenOn }}
-                    className="relative h-full w-full overflow-hidden rounded-[6px] bg-black"
-                  >
-                    <AnimatePresence mode="popLayout">
-                      <motion.a
-                        key={project.title}
-                        href={project.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Open ${project.title}`}
-                        initial={{ opacity: 0, scale: 1.05 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.6, ease }}
-                        className="absolute inset-0 block"
-                      >
-                        <img
-                          src={project.image}
-                          alt={`${project.title} screenshot`}
-                          className="h-full w-full object-cover object-top"
-                          draggable={false}
-                        />
-                      </motion.a>
-                    </AnimatePresence>
-                    <motion.div
-                      key={`flash-${index}`}
-                      initial={{ opacity: opened ? 0.5 : 0 }}
-                      animate={{ opacity: 0 }}
-                      transition={{ duration: 0.5, ease: "easeOut" }}
-                      className="pointer-events-none absolute inset-0 bg-white"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_38%)]" />
-                  </motion.div>
-                </div>
-                {/* outside face */}
-                <div
-                  className="absolute inset-0 rounded-[22px]"
-                  style={{
-                    background: aluminium,
-                    transform: "rotateY(180deg)",
-                    backfaceVisibility: "hidden",
-                    boxShadow: "inset 0 0 0 2px rgba(255,255,255,0.35)",
-                  }}
-                >
-                  <div className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/10" />
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-        </div>
+            <img
+              src={project.image}
+              alt={`${project.title} screenshot`}
+              className="aspect-[16/10] w-full rounded-lg object-cover object-top"
+            />
+          </a>
+        )}
 
         {/* scroll hint */}
         <motion.p
